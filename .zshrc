@@ -44,7 +44,6 @@ export HISTFILE=~/.zhistory
 export HISTSIZE=1000000
 export HOMEBREW_NO_AUTO_UPDATE=1
 export LESS="-SRXF --tabs 2"
-export NVM_DIR="$HOME/.nvm"
 export PROMPT="%B%1~ %b"
 export SAVEHIST=$HISTSIZE
 export VISUAL=$EDITOR
@@ -61,8 +60,3 @@ alias vi='nvim'
 alias vim='nvim'
 
 source <(fzf --zsh)
-
-if [[ -e $NVM_DIR/nvm.sh ]]; then
-  source $NVM_DIR/nvm.sh
-  source $NVM_DIR/bash_completion
-fi

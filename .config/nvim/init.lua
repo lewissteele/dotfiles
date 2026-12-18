@@ -19,10 +19,10 @@ vim.g.maplocalleader = "\\"
 
 vim.opt.clipboard = "unnamedplus"
 vim.opt.expandtab = true
-vim.opt.shiftwidth = 2
+vim.opt.shiftwidth = 4
 vim.opt.spell = true
 vim.opt.spelllang = "en_gb"
-vim.opt.tabstop = 2
+vim.opt.tabstop = 4
 vim.opt.updatetime = 300
 
 require("lazy").setup({
@@ -100,7 +100,7 @@ require("lazy").setup({
       lazy = false,
       build = ":TSUpdate",
       config = function()
-        require("nvim-treesitter").install({ "javascript", "typescript", "jsdoc", "tsx", "php" })
+        require("nvim-treesitter").install({ "php", "rust", "toml", "terraform", "json" })
       end,
     },
     {
@@ -120,22 +120,17 @@ require("lazy").setup({
         })
       end,
     },
+    { "b0o/SchemaStore.nvim", lazy = true },
   },
 })
 
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
-  pattern = { "javascript", "javascriptreact", "typescript", "typescriptreact", "php" },
+  pattern = { "php", "rust", "toml", "terraform", "terraform-vars", "json", "jsonc" },
   callback = function()
     vim.treesitter.start()
     vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
   end,
-})
-
-vim.lsp.config("tsc", {
-  cmd = { "tsc", "--lsp", "--stdio" },
-  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-  root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
 })
 
 vim.lsp.config("intelephense", {
@@ -144,7 +139,41 @@ vim.lsp.config("intelephense", {
   root_markers = { "composer.json", ".git" },
 })
 
-vim.lsp.enable({ "tsc", "intelephense" })
+vim.lsp.config("rust_analyzer", {
+  cmd = { "rust-analyzer" },
+  filetypes = { "rust" },
+  root_markers = { "Cargo.lock", "Cargo.toml", ".git" },
+  init_options = {
+    cargo = { targetDir = true },
+    check = { command = "clippy" },
+  },
+})
+
+vim.lsp.config("tombi", {
+  cmd = { "tombi", "lsp" },
+  filetypes = { "toml" },
+  root_markers = { "tombi.toml", ".git" },
+})
+
+vim.lsp.config("terraformls", {
+  cmd = { "terraform-ls", "serve" },
+  filetypes = { "terraform", "terraform-vars" },
+  root_markers = { ".terraform", ".git" },
+})
+
+vim.lsp.config("jsonls", {
+  cmd = { "vscode-json-language-server", "--stdio" },
+  filetypes = { "json", "jsonc" },
+  root_markers = { ".git" },
+  settings = {
+    json = {
+      schemas = require("schemastore").json.schemas(),
+      validate = { enable = true },
+    },
+  },
+})
+
+vim.lsp.enable({ "intelephense", "rust_analyzer", "tombi", "terraformls", "jsonls" })
 
 vim.api.nvim_create_autocmd("CursorHold", {
   group = vim.api.nvim_create_augroup("diagnostic_float", { clear = true }),
